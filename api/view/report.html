@@ -1,0 +1,96 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<html>
+<head>
+	
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 5.1.6.2 (Linux)"/>
+	<meta name="created" content="2019-08-20T15:04:44.222090863"/>
+	<meta name="changed" content="2019-08-20T15:07:05.311673067"/>
+	
+	<style type="text/css">
+		body,div,table,thead,tbody,tfoot,tr,th,td,p { font-family:"Liberation Sans"; font-size:x-small }
+		a.comment-indicator:hover + comment { background:#ffd; position:absolute; display:block; border:1px solid black; padding:0.5em;  } 
+		a.comment-indicator { background:red; display:inline-block; border:1px solid black; width:0.5em; height:0.5em;  } 
+		comment { display:none;  } 
+	</style>
+	
+</head>
+
+<body>
+<table cellspacing="0" border="0">
+	<colgroup width="115"></colgroup>
+	<colgroup width="110"></colgroup>
+	<colgroup width="194"></colgroup>
+	<colgroup width="182"></colgroup>
+	<colgroup width="231"></colgroup>
+	<tr>
+		<td colspan=6 height="58" align="center" valign=middle bgcolor="#FF9645"><b><font face="Calibri" size=4 color="#000000">PAYMENT STATEMENT </font></b></td>
+		</tr>
+	<tr>
+		<td height="17" align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+	</tr>
+	<tr>
+		<td height="17" align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+	</tr>
+	<tr>
+		<td style="border-bottom: 1px solid #000000" height="20" align="left"><b><font face="Calibri" size=3 color="#000000"><%= payment_data.name  %></font></b></td>
+		<td style="border-bottom: 1px solid #000000" align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+	</tr>
+	<tr>
+		<td height="17" align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+	</tr>
+	<tr>
+		<td height="17" align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+		<td align="left"><br></td>
+	</tr>
+	<tr>
+		<td height="20" align="left"><br></td>
+		<td style="border-top: 2px solid #000000; border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 1px solid #000000" align="center" valign=middle><b><font face="Calibri" size=3 color="#000000">Date </font></b></td>
+		<td style="border-top: 2px solid #000000; border-bottom: 2px solid #000000; border-left: 1px solid #000000" align="center" valign=middle><b><font face="Calibri" size=3 color="#000000">Delivery Charge </font></b></td>
+		<td style="border-top: 2px solid #000000; border-bottom: 2px solid #000000; border-left: 1px solid #000000" align="center" valign=middle><b><font face="Calibri" size=3 color="#000000">Tip </font></b></td>
+		<td style="border-top: 2px solid #000000; border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 1px solid #000000" align="center" valign=middle><b><font face="Calibri" size=3 color="#000000">Error Charge </font></b></td>
+		<td style="border-top: 2px solid #000000; border-bottom: 2px solid #000000; border-left: 1px solid #000000; border-right: 2px solid #000000" align="center" valign=middle><b><font face="Calibri" size=3 color="#000000">Net Amount</font></b></td>
+	</tr>
+    <% for (var i = 0; i < payment_data['payment_statements'].length; i++) { %>
+		<tr>
+			<td height="17" align="left"><br></td>
+			<td style="border-bottom: 1px solid #000000; border-left: 2px solid #000000; border-right: 1px solid #000000" align="left"><br><%= payment_data['payment_statements'][i].date %></td>
+			<td style="border-bottom: 1px solid #000000; border-left: 1px solid #000000" align="left"><br><%= payment_data['payment_statements'][i].delivery_charge %></td>
+			<td style="border-bottom: 1px solid #000000; border-left: 1px solid #000000" align="left"><br><%= payment_data['payment_statements'][i].tip %></td>
+			<td style="border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 1px solid #000000" align="left"><br><%= payment_data['payment_statements'][i].error_charge %></td>
+			<td style="border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: 2px solid #000000" align="left"><br><%= payment_data['payment_statements'][i].amount %></td>
+		</tr>
+	<% } %>
+	
+	<tr>
+		<td height="17" align="left"><br></td>
+		<td align="left"><br></td>
+		<td style="border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 2px solid #000000" align="left"><%= payment_data['totals'].total_delivery_charge %> </td>
+		<td style="border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 2px solid #000000" align="left"><%= payment_data['totals'].total_tip %> </td>
+		<td style="border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 2px solid #000000" align="left"><%= payment_data['totals'].total_error_charge %> </td>
+		<td style="border-bottom: 2px solid #000000; border-left: 2px solid #000000; border-right: 2px solid #000000" align="left"><%= payment_data['totals'].total_amount %> </td>
+	</tr>
+</table>
+</body>
+
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang="en">
+	<head>
+	<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1"> 
+	<link href="<%= globals.base_url %>api/assets/css/vuetify.min.css" type="text/css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Material+Icons" rel="stylesheet">
+	<link rel="shortcut icon" href="<%= globals.LOGO%>">
+	<title><%= globals.app_name %> API</title> 
+	<style type="text/css">
+		.medium-text{
+			font-size: 18px;
+			color:white;
+		}
+		.js div#preloader{ 
+			position: fixed; 
+			left: 0; 
+			top: 0; 
+			z-index: 999; 
+			width: 100%; 
+			height: 100%; 
+			overflow: visible; 
+			background: #fff url('<%= globals.base_url %>api/public/images/ripple.gif') no-repeat center center; 
+		}
+	</style>
+	</head>
+	<body class="js">
+		<div id="preloader"></div>
+		<div id="app">
+			<v-app id="inspire">
+				<v-layout justify column>
+					<v-flex style="margin:10px auto 10px auto; padding:0px; text-align:center;" center right sm2 xs2 md2 lg2 xl2>
+						<img src='<%= globals.LOGO %>' width="120px"><br>
+						<strong style="font-size:24px;"><%= globals.app_name %> API LIST</strong><br><br>
+					</v-flex>
+					<v-flex style="margin:0px auto; padding:0px; text-align:center;" center right sm2 xs2 md2 lg2 xl2>
+						<div style="margin:0px auto; text-align:center; position:sticky; font-size:18px;">
+							<v-alert :value="true" outline color="white" style="padding:5px;">
+								<v-chip color="green" text-color="white">
+									<v-avatar>
+										<v-icon>bookmark</v-icon>
+									</v-avatar>TOTAL {{messages.length}} API's
+								</v-chip>
+							</v-alert>
+							<span><b>Server URL :-</b> <%= globals.port_base_url %>api/v1</span><br>
+							<span><b>Header Parameters :-</b> api-key,token,accept-language(en)</span><br>
+							<span style="color:#ccc;"><b>api-key</b> : <%= globals.api_key %>(encrypted)</span><br>
+							<span><b style="color:red;">If Device Token not get pass key with blank value</b></span><br>
+							<span><b style="color:orangered;">All listing api return status code "HTTP_OK[200] - code : 2" also on empty list. </b></span>
+							<br>
+							<span><b style="color:orangered;">Upload image in S3 Bucket<br> BUCKET NAME : <%= globals.aws_bucket_name %><br><!--Folder Name :  <br>--> Directory :  </b></span>
+						</div>
+					</v-flex>
+					<v-flex style="margin:0px auto;" center right sm2 xs2 md2 lg2 xl2>
+						<a target="_blank" href='<%= globals.port_base_url %>api/v1/Api_document/user_list'>
+							<v-btn color="blue-grey" class="white--text">
+								User LIST <v-icon right dark>people</v-icon>
+							</v-btn>
+						</a>
+						<a target="_blank" href='<%= globals.port_base_url %>api/v1/Api_document/code'>
+							<v-btn color="blue-grey" class="white--text">
+								CODE REFERENCE <v-icon right dark>code</v-icon>
+							</v-btn>
+						</a>	
+						<a target="_blank" href='<%= globals.base_url %>api/enc_dec.php'>
+							<v-btn color="blue-grey" class="white--text">
+								ENCRYPTION URL <v-icon right dark>lock</v-icon>
+							</v-btn>
+						</a>	
+					</v-flex>
+					
+					<v-expansion-panel popout>
+						<v-expansion-panel-content v-for="(message, i) in messages" :key="i" hide-actions>
+							<v-layout slot="header" align-center row spacer>
+								<v-flex sm1 xs1 md1 lg1 xl1>
+									<v-avatar slot="activator" size="36px">
+										<v-icon :color="message.color">{{ message.icon }}</v-icon>
+									</v-avatar>
+								</v-flex>
+								<v-flex sm3 xs3 md3 lg3 xl3>
+									<strong v-html="message.title"></strong>
+									<v-chip v-if="message.meth" :color="`${message.color} lighten-4`" label small class="ml-0">
+										{{ message.meth }}
+									</v-chip>
+								</v-flex>
+								<v-flex sm3 xs3 md3 lg3 xl3>
+									<strong v-html="message.name"></strong><br>
+									<span v-if="message.updated" style="color:orange">{{ message.updated }}</span>
+									<span v-if="message.new_added" style="color:green"><span v-html="message.new_added"></span></span>
+								</v-flex>
+								<v-flex sm4 xs4 md4 lg4 xl4>
+									<v-flex v-if="message.link" class="grey--text" ellipsis hidden-sm-and-down>
+										{{ message.link }}
+									</v-flex>
+									<v-flex class="grey--text" ellipsis hidden-sm-and-down>
+										<span v-if="message.imp" style="color:darkred">SHOW IMPORTANT NOTE INSIDE</span>
+									</v-flex>
+								</v-flex>	
+							</v-layout>
+							<v-card dark>
+								<v-container>
+									<v-layout v-if="message.new_tag === '0'">
+										<v-flex xs12 align-end flexbox>
+											<v-alert v-if="message.new_added" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="green" text-color="white">
+													<v-avatar>
+														<v-icon>fiber_new</v-icon>
+													</v-avatar> NEW
+												</v-chip>
+												<span v-html="message.new_added"></span>
+											</v-alert>
+											<v-alert v-if="message.updated" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="orange" text-color="white">
+													<v-avatar>
+														<v-icon>update</v-icon>
+													</v-avatar> UPDATED
+												</v-chip>
+												<span>{{ message.updated }}</span>
+											</v-alert>
+											<v-alert :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="teal" text-color="white">
+													<v-avatar>
+														<v-icon>check_circle</v-icon>
+													</v-avatar> MANDATORY
+												</v-chip>
+												{{message.mandatory}}
+											</v-alert>
+											<v-alert :value="true" outline color="white" style="padding:5px;">
+												<v-chip outline color="#F0F4C3">
+													<v-avatar>
+														<v-icon>check_circle</v-icon>
+													</v-avatar>OPTIONAL
+												</v-chip>
+												<span>{{ message.optional }}
+											</v-alert>
+											<v-alert v-if="message.link" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="light-green darken-2" text-color="white">
+													<v-avatar>
+														<v-icon>explore</v-icon>
+													</v-avatar> LINK
+												</v-chip>
+												<span>{{ message.link }}
+											</v-alert>
+											<v-alert v-if="message.imp" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="red darken-2" text-color="white">
+													<v-avatar>
+														<v-icon>flight_land</v-icon>
+													</v-avatar> IMPORTANT
+												</v-chip>
+												<p v-html="message.imp"></p>
+											</v-alert>
+											<v-alert v-if="message.notes" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="blue lighten-1" text-color="white">
+													<v-avatar>
+														<v-icon>bookmark</v-icon>
+													</v-avatar> NOTES
+												</v-chip>
+												<span>{{ message.notes }}
+											</v-alert>
+											<v-alert v-if="message.example" :value="true" outline color="white" style="padding:5px;">
+												<v-chip color="red darken-2" text-color="white">
+													<v-avatar>
+														<v-icon>check_circle</v-icon>
+													</v-avatar> EXAMPLE
+												</v-chip>
+												<p v-html="message.example"></p>
+											</v-alert>
+											<v-layout style="margin-top:-4px">
+												<v-flex xs6 align-end flexbox>
+													<v-alert :value="true" outline color="yellow" icon="priority_high" style="padding:5px;">
+															<span class="grey--text">HEADER : {{ message.is_header }}, PUSH : {{ message.is_push }}</span><br>
+															<span>HEADER : {{ message.header }}</span>
+													</v-alert>
+												</v-flex>
+												<v-flex xs6 align-end flexbox>
+													<v-alert style="margin-left:4px; padding:5px;" :value="true" outline color="yellow" icon="priority_high">
+														STATUS : <span v-html="message.status"></span>
+													</v-alert>
+												</v-flex>
+											</v-layout>		
+										</v-flex>
+									</v-layout>
+								</v-container>
+								<v-card-actions>
+								</v-card-actions>
+							</v-card>
+						</v-expansion-panel-content>
+					</v-expansion-panel>
+				</v-layout>
+			</v-app>
+		</div>
+		<div id="asd"></div>
+		<script src="<%= globals.base_url %>api/assets/js/jquery.min.js"></script>
+		<script src="<%= globals.base_url %>api/assets/js/vue.js"></script>
+		<script src="<%= globals.base_url %>api/assets/js/vuetify.min.js"></script>
+		<script src="<%= globals.base_url %>api/assets/js/polyfill.min.js"></script>
+		<script>
+
+			$(document).ready(function($) {  
+				$('#preloader').fadeOut('slow',function(){$(this).remove();});
+			});
+
+			var comm = 1;
+			var cms = 1;
+			var user = 1;
+			var sub = 1;
+			new Vue({
+			el: '#app',
+			data: () => ({
+				messages: [
+					    {
+							new_tag: '1',
+							color: 'teal',
+							title: 'Common API',
+							icon: 'home',
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Get encryption',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/get_encryption",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for get encryption.",
+							example: '',
+							status: "",
+							imp: "",
+							new_added: "29 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Get decryption',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/get_decryption",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for get decryption.",
+							example: '',
+							status: "",
+							imp: "",
+							new_added: "29 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Get keys list',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/get_keys_list",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for get keys list.",
+							example: '',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "29 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Send OTP',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/send_otp",
+							mandatory: "country_code, phone",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key,  accept-language",
+							notes: "This api is used for send the otp on email or phone.",
+							example: '{ "country_code": "+91", "phone": "9979517441" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 4<br>",
+							imp: "Currently OTP set static 1234",
+							new_added: "29 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Send email',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/send_email",
+							mandatory: "email",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key,  accept-language",
+							notes: "This api is used for email for verification.",
+							example: '{ "email": "gmail@gmail.com" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 4<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Contact us',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/contact_us",
+							mandatory: "subject, email , message,fullname",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key,  accept-language",
+							notes: "This api is used for contact us.",
+							example: '{ "fullname":"Jay","subject": "sdvsdv", "email": "gmail@gmail.com", "message":"fsdvsvsdv" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ` ${comm++} : Common`,
+							name: 'Notification list',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/notification_list",
+							mandatory: "page",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, token",
+							notes: "This api is used for listing notification",
+							example: '{ "page":"1" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2<br>",
+							imp: "",
+							new_added: "20 Dec 2025"
+						},
+						// {
+						// 	new_tag: '0',
+						// 	color: 'teal',
+						// 	icon: 'supervisor_account',
+						// 	title: ` ${comm++} : Common`,
+						// 	name: 'Update device',
+						// 	meth: 'POST',
+						// 	link: "<%= globals.port_base_url %>api/v1/general/update_device",
+						// 	mandatory: "",
+						// 	optional: "timezone, currency , device_id , device_type , uuid , os_version , app_version , version_name , device_name , model_name , ip",
+						// 	is_header: "YES",
+						// 	is_push: "NO",
+						// 	header: "api-key, token",
+						// 	notes: "This api is used to update device",
+						// 	example: '',
+						// 	status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+						// 	imp: "",
+						// 	new_added: "20 Dec 2025"
+						// },
+						{
+							new_tag: '1',
+							color: 'pink',
+							title: 'CMS Pages',
+							icon: 'home',
+						},
+						{
+							new_tag: '0',
+							color: 'pink',
+							icon: 'supervisor_account',
+							title: ''+ cms++ +' : CMS Pages',
+							name: 'Terms & Privacy Policy',
+							meth: 'LINK',
+							link: "<%= globals.base_url %>home/terms_conditions",
+							notes: "This api is used for load Terms & Privacy Policy.",
+							new_added: "9 Apr 2025"
+						},
+						// {
+						// 	new_tag: '0',
+						// 	color: 'pink',
+						// 	icon: 'supervisor_account',
+						// 	title: ''+ cms++ +' : CMS Pages',
+						// 	name: 'Help & FAQ',
+						// 	meth: 'LINK',
+						// 	link: "<%= globals.base_url %>home/help_faq",
+						// 	notes: "This api is used for load Help & FAQ's.",
+						// 	new_added: "9 Apr 2025"
+						// },
+						{
+							new_tag: '0',
+							color: 'pink',
+							icon: 'supervisor_account',
+							title: ''+ cms++ +' : CMS Pages',
+							name: 'Help & FAQ',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/general/get_faq",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key,  accept-language",
+							notes: "This api is used for get faq.",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'pink',
+							icon: 'supervisor_account',
+							title: ''+ cms++ +' : CMS Pages',
+							name: 'About Us',
+							meth: 'LINK',
+							link: "<%= globals.base_url %>home/about_us",
+							notes: "This api is used for load About Us.",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'pink',
+							icon: 'supervisor_account',
+							title: ''+ cms++ +' : CMS Pages',
+							name: 'Privacy Policy',
+							meth: 'LINK',
+							link: "<%= globals.base_url %>home/privacy_policy",
+							notes: "This api is used for load Privacy Policy.",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '1',
+							color: 'teal',
+							title: 'Authantication API',
+							icon: 'home',
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Login',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/login",
+							mandatory: "device_id, device_type(A|I), email , password",
+							optional: "language, app_version, uuid, os_version, version_name, device_name, model_name, ip",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language",
+							notes: "This api is used to user login",
+							example:'{ "email": "email@gmail.com" "password": "Rio@123456", "device_type": "A", "device_id": "123", "device_name": "leApro", "model_name": "LeApro" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2 <br>4. HTTP_OK[200] - code : 3 (Approval pending|Inactive|Deleted Account)<br>5. HTTP_OK[200] - code : 10 (User detail not found)",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Signup',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/signup",
+							mandatory: "email, device_id, device_type(A|I), fullname , password",
+							optional: "referral_code ,country_code, phone, uuid, os_version, version_name, device_name, model_name, ip,short_code,national_id",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language",
+							notes: "This api is used to user signup",
+							example:'{ "email": "rio@gmail.com", "country_code": "+91", "phone": "1234567890", "password": "Rio@123456","device_type": "A", "device_id": "123", "device_name": "leApro", "model_name": "LeApro" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1 <br>3. HTTP_OK[200] - code : 2",
+							imp: "",
+							new_added: "01 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Check duplication',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/check_duplication",
+							mandatory: "email , country_code , phone ",
+							optional: "social_id",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used to check duplication at a time of added sign up",
+							example:'{ "email": "abc@gmail.com", "country_code": "+1" , "phone":"98745663210"}',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Get user detail',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_user",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for get user detail.",
+							example: '',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Edit profile',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/edit_profile",
+							mandatory: "fullname , short_code,country_code, phone, email",
+							optional: "profile_image",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used to edit user profile",
+							example:'{ "fullname":"Reacher", "email": "rio@gmail.com", "country_code": "+91", "phone": "1234567890", "profile_image": "IMG_3223232323.png","short_code":"IN" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "If you don't update profile_image than don't pass it even key",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Change password',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/change_password",
+							mandatory: "old_password, new_password",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for change password.",
+							example: '{ "old_password": "Rio@123456", "new_password": "123456789" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Update device',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/update_device",
+							mandatory: "device_type, device_id",
+							optional: "uuid, os_version, app_version, version_name, device_name, model_name, ip",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used to update his device details.",
+							example: '{"device_type":"A","device_id":"ffuds54f34zf54dsad5sad4"}',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Logout',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/logout",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used to logout logout from device",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Forgot password',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/forgot_password",
+							mandatory: "email",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language",
+							notes: "This api is used for forgot password.",
+							example: '{ "email": "abc@gmail.com" }',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2<br>",
+							imp: "In response you got otp and token, Use token for reset password",
+							new_added: "9 Apr 2025"
+						},
+						// {
+						// 	new_tag: '0',
+						// 	color: 'teal',
+						// 	icon: 'supervisor_account',
+						// 	title: ''+user++ +' : User',
+						// 	name: 'Check duplication for edit',
+						// 	meth: 'POST',
+						// 	link: "<%= globals.port_base_url %>api/v1/user/check_duplicate_for_edit",
+						// 	mandatory: "email , username ",
+						// 	optional: "country_code , phone",
+						// 	is_header: "YES",
+						// 	is_push: "NO",
+						// 	header: "api-key, accept-language, token",
+						// 	notes: "This api is used to check duplication at a time of edited detail",
+						// 	example:'{ "email": "abc@gmail.com", "country_code": "+1" , "phone":"98745663210"}',
+						// 	status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+						// 	imp: "",
+						// 	new_added: "9 Apr 2025"
+						// },
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Reset password',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/reset_password",
+							mandatory: "new_password",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language, token",
+							notes: "This api is used for reset password.",
+							example: '{"new_password": "Snow@123456"}',
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2<br>",
+							imp: "",
+							new_added: "9 Apr 2025"
+						},
+						
+						// {
+						// 	new_tag: '0',
+						// 	color: 'teal',
+						// 	icon: 'supervisor_account',
+						// 	title: ''+user++ +' : User',
+						// 	name: 'Check duplication for Forgot password',
+						// 	meth: 'POST',
+						// 	link: "<%= globals.port_base_url %>api/v1/user/check_duplication_for_forgot",
+						// 	mandatory: "country_code , phone",
+						// 	optional: "",
+						// 	is_header: "YES",
+						// 	is_push: "NO",
+						// 	header: "api-key, accept-language",
+						// 	notes: "This api is used to Check duplication for Forgot password",
+						// 	status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>3. HTTP_OK[200] - code : 2<br>",
+						// 	imp: "",
+						// 	new_added: "16 Apr 2025"
+						// },
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Delete account (solf delete)',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/delete_account",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to delete account",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Add update bank detail',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/add_update_bank",
+							mandatory: "bank_name , account_number , account_holder_name , iban_number",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to add update bank detail",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Add step',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/add_step",
+							mandatory: "total_step",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to add step",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'get total step and earn',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/total_step_n_earn",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get total step and earn",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'get admin bank detail',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_admin_bank",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get admin bank detail",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'do kyc',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/do_kyc",
+							mandatory: "fullname,country_code,phone,country,address,dob,upload_doc",
+							optional: "upload_doc_two,selfie",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to do kyc",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'send withdraw request',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/send_withdraw_request",
+							mandatory: "amount",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to send withdraw request",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'add payment option',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/add_payment_option",
+							mandatory: "",
+							optional: "nagad , bkash",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to add payment option",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "8 June 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Get Withdraw Log',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_withdraw_log",
+							mandatory: "page",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get withdraw log",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "26 July 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Get referral Log',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_referral_log",
+							mandatory: "page",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get referral log",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "26 July 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Get user sub Log',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_user_sub",
+							mandatory: "page",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get user sub log",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "26 July 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'teal',
+							icon: 'supervisor_account',
+							title: ''+user++ +' : User',
+							name: 'Get sub by amount',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/user/get_sub_by_amount",
+							mandatory: "amount",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get sub by amount",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "20 Dec 2025"
+						},
+
+						{
+							new_tag: '1',
+							color: 'red',
+							title: 'Subscription',
+							icon: 'home',
+						},
+						{
+							new_tag: '0',
+							color: 'red',
+							icon: 'supervisor_account',
+							title: ''+sub++ +' : Subscription',
+							name: 'get subscription',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/subscription/get_subscription",
+							mandatory: "",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to get list of sub",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						{
+							new_tag: '0',
+							color: 'red',
+							icon: 'supervisor_account',
+							title: ''+sub++ +' : Subscription',
+							name: 'Add subscription detail',
+							meth: 'POST',
+							link: "<%= globals.port_base_url %>api/v1/subscription/add_subscription",
+							mandatory: "subscription_id , image , amount",
+							optional: "",
+							is_header: "YES",
+							is_push: "NO",
+							header: "api-key, accept-language , token",
+							notes: "This api is used to add subscription detail",
+							status: "<br>1. HTTP_OK[200] - code : 0 <br>2. HTTP_OK[200] - code : 1<br>",
+							imp: "",
+							new_added: "16 Apr 2025"
+						},
+						
+					]
+				})
+			})	
+		</script>
+	</body>
+</html>

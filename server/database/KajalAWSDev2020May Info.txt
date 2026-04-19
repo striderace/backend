@@ -1,0 +1,77 @@
+DB Instance Identifier 	: 	ginnifyidfr
+Master Username			:	ginnifyroot
+Master Psw				:	iy)*3eV_u!a8
+DB Name 				:	ginnifymain
+DB HOST 				:	ginnifyidfr.ck77y60jnpk6.eu-central-1.rds.amazonaws.com
+
+IP :  3.123.213.198
+
+*****************
+Instance ID
+i-064c787ae0d4fc102
+Public DNS (IPv4)
+ec2-3-123-213-198.eu-central-1.compute.amazonaws.com
+Instance state
+running
+IPv4 Public IP
+3.123.213.198
+Instance type
+t2.medium
+IPv6 IPs
+-
+Finding
+Opt-in to AWS Compute Optimizer for recommendations. Learn more
+Elastic IPs
+3.123.213.198*
+Private DNS
+ip-172-31-44-246.eu-central-1.compute.internal
+Availability zone
+eu-central-1b
+Private IPs
+172.31.44.246
+Security groups
+launch-wizard-1. view inbound rules. view outbound rules
+Secondary private IPs
+Scheduled events
+No scheduled events
+VPC ID
+vpc-8fa271e5
+AMI ID
+ubuntu/images/hvm-ssd/ubuntu-xenial-16.04-amd64-server-20200407 (ami-0bad2b43a871348da)
+Subnet ID
+subnet-f556a089
+Platform details
+Linux/UNIX
+Network interfaces
+eth0
+Usage operation
+RunInstances
+IAM role
+-
+Source/dest. check
+True
+Key pair name
+KajalAWSDev2020May
+T2/T3 Unlimited
+Disabled
+Owner
+298319422611
+EBS-optimized
+False
+
+
+
+FTP  Us : ubuntu
+FTP Host IP : 3.123.213.198
+FTP Password : .ppk file
+
+*Connect Mysql need to use Mysql Workbench software*
+
+Master Username : ginnifydev
+Master Psw : iy)*3eV_u!a8
+DB Name : ginnifymain
+DB HOST : ginnifyidfrdev.ck77y60jnpk6.eu-central-1.rds.amazonaws.com
+
+
+
+
